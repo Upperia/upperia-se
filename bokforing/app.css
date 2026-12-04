@@ -1,0 +1,153 @@
+:root{
+  --bg:#f4f5f2; --kort:#fff; --ink:#14181c; --ink2:#5d6670; --linje:#e2e5df;
+  --gron:#14312a; --gron2:#1f6f4a; --ljusgron:#e8f0ea;
+  --rod:#9c2a2a; --ljusrod:#fbe9e9; --gul:#8a6a00; --ljusgul:#fdf3d8;
+  --radie:14px; --skugga:0 1px 2px rgba(20,24,28,.06),0 4px 16px rgba(20,24,28,.05);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --siffra:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0f1311;--kort:#171c19;--ink:#e9ede9;--ink2:#9aa49d;--linje:#262d28;
+        --gron:#0c1f1a;--gron2:#5fbf90;--ljusgron:#17291f;--ljusrod:#2a1a1a;--rod:#e08a8a;
+        --gul:#e0c070;--ljusgul:#2a2415;--skugga:0 1px 2px rgba(0,0,0,.4);}
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);-webkit-text-size-adjust:100%}
+.hidden{display:none !important}
+h1,h2,h3{margin:0 0 .4em;line-height:1.2}
+h1{font-size:1.5rem}h2{font-size:1.2rem}h3{font-size:1rem}
+a{color:var(--gron2)}
+.muted{color:var(--ink2);font-size:.9rem}
+.fel{background:var(--ljusrod);color:var(--rod);padding:10px 12px;border-radius:10px;font-size:.9rem;margin:8px 0}
+.ok{background:var(--ljusgron);color:var(--gron2);padding:10px 12px;border-radius:10px;font-size:.9rem;margin:8px 0}
+.varning{background:var(--ljusgul);color:var(--gul);padding:10px 12px;border-radius:10px;font-size:.9rem;margin:8px 0}
+
+/* Login */
+.login{min-height:100dvh;display:grid;place-items:center;padding:24px}
+.login-card{background:var(--kort);border:1px solid var(--linje);border-radius:var(--radie);padding:28px;max-width:380px;width:100%;box-shadow:var(--skugga)}
+.brand{font-size:.7rem;letter-spacing:.18em;color:var(--gron2);font-weight:700;margin-bottom:6px}
+
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:20;background:var(--gron);color:#fff;padding-top:env(safe-area-inset-top)}
+.topbar-inner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;max-width:1100px;margin:0 auto}
+.logo{font-weight:700}
+.logo-sub{font-weight:400;opacity:.7;font-size:.85rem;margin-left:6px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+.arval{background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:8px;padding:6px 8px;font:inherit;font-size:.85rem}
+.arval option{color:#000}
+
+/* Nav */
+.sidnav{display:none}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:20;display:flex;background:var(--kort);
+  border-top:1px solid var(--linje);padding-bottom:env(safe-area-inset-bottom)}
+.bottomnav button{flex:1;background:none;border:0;padding:8px 2px 6px;font:inherit;font-size:.68rem;
+  color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.bottomnav button .bi{font-size:1.15rem;line-height:1}
+.bottomnav button.aktiv{color:var(--gron2);font-weight:600}
+
+.vy{max-width:1100px;margin:0 auto;padding:16px 16px 92px}
+
+/* Kort */
+.kort{background:var(--kort);border:1px solid var(--linje);border-radius:var(--radie);padding:16px;margin-bottom:14px;box-shadow:var(--skugga)}
+.kort h2{margin-bottom:10px}
+.kort-topp{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.kort-topp h2{margin:0}
+
+.rutnat{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.tal{background:var(--kort);border:1px solid var(--linje);border-radius:var(--radie);padding:14px}
+.tal .etikett{font-size:.78rem;color:var(--ink2);margin-bottom:4px}
+.tal .varde{font:600 1.35rem/1.1 var(--siffra);letter-spacing:-.02em}
+.tal .under{font-size:.75rem;color:var(--ink2);margin-top:4px}
+.positiv{color:var(--gron2)}.negativ{color:var(--rod)}
+
+/* Formulär */
+label{display:block;font-size:.85rem;color:var(--ink2);margin-bottom:12px}
+input,select,textarea{width:100%;margin-top:4px;padding:11px 12px;border:1px solid var(--linje);
+  border-radius:10px;background:var(--kort);color:var(--ink);font:inherit;font-size:16px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gron2);outline-offset:-1px}
+textarea{min-height:70px;resize:vertical}
+.falt-rad{display:grid;gap:0 12px;grid-template-columns:1fr 1fr}
+.falt-rad-3{display:grid;gap:0 12px;grid-template-columns:1fr 1fr 1fr}
+
+.btn{appearance:none;border:1px solid var(--linje);background:var(--kort);color:var(--ink);
+  padding:11px 16px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--gron2);border-color:var(--gron2);color:#fff}
+.btn.fara{background:var(--ljusrod);border-color:transparent;color:var(--rod)}
+.btn.ghost{background:transparent;border-color:transparent;color:inherit}
+.btn.link{background:none;border:0;color:var(--gron2);text-decoration:underline;padding:8px}
+.btn.wide{width:100%;margin-top:6px}
+.btn.liten{padding:7px 10px;font-size:.82rem;font-weight:500}
+.btn.ikon{padding:6px 10px;font-size:1rem}
+.knapprad{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Mallval */
+.mallgrupp{margin-bottom:14px}
+.mallgrupp h3{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--ink2);margin-bottom:8px}
+.mallar{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.mall{text-align:left;background:var(--kort);border:1px solid var(--linje);border-radius:12px;
+  padding:12px;cursor:pointer;font:inherit}
+.mall:hover{border-color:var(--gron2)}
+.mall.vald{border-color:var(--gron2);background:var(--ljusgron)}
+.mall .mnamn{font-weight:600;font-size:.92rem;display:block}
+.mall .mbesk{font-size:.75rem;color:var(--ink2);display:block;margin-top:3px}
+
+/* Lista */
+.lista{list-style:none;margin:0;padding:0}
+.lista li{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--linje);cursor:pointer}
+.lista li:last-child{border-bottom:0}
+.lista .hv{flex:1;min-width:0}
+.lista .rubrik{font-weight:600;font-size:.94rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista .sub{font-size:.78rem;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lista .belopp{font:600 .95rem var(--siffra);white-space:nowrap}
+
+.tagg{display:inline-block;font-size:.7rem;font-weight:600;padding:2px 8px;border-radius:999px}
+.tagg.gron{background:var(--ljusgron);color:var(--gron2)}
+.tagg.rod{background:var(--ljusrod);color:var(--rod)}
+.tagg.gul{background:var(--ljusgul);color:var(--gul)}
+.tagg.grå,.tagg.gra{background:var(--linje);color:var(--ink2)}
+
+/* Tabell */
+.tabellwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;font-size:.88rem}
+th,td{text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--linje);vertical-align:top}
+th{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink2);font-weight:600}
+td.num,th.num{text-align:right;font-family:var(--siffra);white-space:nowrap}
+tr.summa td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0}
+tr.grupp td{font-weight:700;background:var(--ljusgron);font-size:.8rem;text-transform:uppercase;letter-spacing:.04em}
+
+/* Modal */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal-bakgrund{position:absolute;inset:0;background:rgba(10,14,12,.5)}
+.modal-kort{position:relative;background:var(--kort);width:100%;max-width:600px;max-height:92dvh;
+  overflow-y:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+.modal-topp{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.modal-topp h2{margin:0;font-size:1.1rem}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(74px + env(safe-area-inset-bottom));
+  background:var(--gron);color:#fff;padding:11px 18px;border-radius:999px;z-index:60;font-size:.9rem;
+  box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:90vw;text-align:center}
+.toast.fel{background:var(--rod)}
+
+.laddar{padding:28px;text-align:center;color:var(--ink2)}
+.tom{padding:22px 0;text-align:center;color:var(--ink2);font-size:.9rem}
+
+.radlista{font-family:var(--siffra);font-size:.82rem}
+.hjalp{font-size:.78rem;color:var(--ink2);margin-top:-6px;margin-bottom:12px}
+
+@media (min-width:860px){
+  .bottomnav{display:none}
+  .sidnav{display:flex;gap:4px;flex-wrap:wrap;max-width:1100px;margin:14px auto 0;padding:0 16px}
+  .sidnav button{background:var(--kort);border:1px solid var(--linje);border-radius:999px;
+    padding:8px 15px;font:inherit;font-size:.88rem;cursor:pointer;color:var(--ink)}
+  .sidnav button.aktiv{background:var(--gron2);border-color:var(--gron2);color:#fff;font-weight:600}
+  .vy{padding-bottom:40px}
+  .modal{align-items:center}
+  .modal-kort{border-radius:var(--radie)}
+}
+@media print{
+  .topbar,.sidnav,.bottomnav,.knapprad,.btn{display:none !important}
+  body{background:#fff}
+  .kort{border:0;box-shadow:none;padding:0}
+}

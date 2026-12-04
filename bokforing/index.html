@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14312a">
+<title>Bokföring – Upperia</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📗</text></svg>">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+
+<div id="login" class="login hidden">
+  <div class="login-card">
+    <div class="brand">UPPERIA</div>
+    <h1>Bokföring</h1>
+    <p class="muted">Logga in för att fortsätta.</p>
+    <form id="login-form">
+      <label>E-post<input type="email" id="login-epost" autocomplete="email" required></label>
+      <label>Lösenord<input type="password" id="login-losen" autocomplete="current-password" required minlength="8"></label>
+      <div id="login-fel" class="fel hidden"></div>
+      <button class="btn primary wide" type="submit" id="login-knapp">Logga in</button>
+      <button class="btn link wide" type="button" id="login-vaxla">Skapa konto i stället</button>
+    </form>
+  </div>
+</div>
+
+<div id="app" class="hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="logo">Bokföring <span class="logo-sub" id="topp-foretag">Upperia</span></div>
+      <div class="topbar-right">
+        <select id="arval" class="arval" aria-label="Räkenskapsår"></select>
+        <button class="btn ghost liten" id="logga-ut">Logga ut</button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="sidnav" id="sidnav"></nav>
+
+  <main id="vy" class="vy"></main>
+
+  <nav class="bottomnav" id="bottomnav"></nav>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-bakgrund" data-stang></div>
+  <div class="modal-kort" role="dialog" aria-modal="true">
+    <div class="modal-topp">
+      <h2 id="modal-titel"></h2>
+      <button class="btn ghost ikon" data-stang aria-label="Stäng">✕</button>
+    </div>
+    <div id="modal-innehall" class="modal-innehall"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="karna.js"></script>
+<script src="bokfor.js"></script>
+<script src="fakturor.js"></script>
+<script src="rapporter.js"></script>
+<script src="start.js"></script>
+</body>
+</html>
