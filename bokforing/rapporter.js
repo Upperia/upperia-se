@@ -15,6 +15,12 @@ A.RUTNAMN = {
   '48': 'Ingående moms att dra av'
 };
 
+/* Rutor vars belopp har debet som naturlig riktning: inköp och ingående moms.
+   Övriga rutor har kredit som naturlig riktning: försäljning och utgående moms.
+   Tecknet måste följa riktningen. Räknas beloppet som absolutvärde adderas
+   ett rättelseverifikat i stället för att dras av, och deklarationen blir för hög. */
+A.RUTOR_DEBET = ['20', '21', '22', '48'];
+
 A.momsSummering = (vers, period) => {
   const [fran, till] = A.periodDatum(period);
   const rutor = {};
@@ -22,7 +28,8 @@ A.momsSummering = (vers, period) => {
   vers.filter(v => v.datum >= fran && v.datum <= till).forEach(v =>
     (v.rader || []).forEach(r => {
       if (!r.momsruta || !(r.momsruta in rutor)) return;
-      rutor[r.momsruta] += Math.abs(Number(r.debet) - Number(r.kredit));
+      const d = Number(r.debet), k = Number(r.kredit);
+      rutor[r.momsruta] += A.RUTOR_DEBET.includes(r.momsruta) ? (d - k) : (k - d);
     }));
   A.RUTOR.forEach(r => rutor[r] = A.rund(rutor[r]));
   const ruta49 = A.rund(rutor['10'] + rutor['11'] + rutor['12'] + rutor['30'] - rutor['48']);
