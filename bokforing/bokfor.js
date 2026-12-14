@@ -300,12 +300,28 @@ A.sakerhetskopia = async () => {
       }
       ut.tabeller[t] = alla;
     }
-    const blob = new Blob([JSON.stringify(ut, null, 1)], { type: 'application/json' });
+    const json = JSON.stringify(ut, null, 1);
+    const dag = A.idag();
+    const filer = ut.tabeller.bok_bilagor || [];
+    let blob, namn;
+    if (window.JSZip) {
+      const zip = new JSZip();
+      zip.file(`bokforing-${dag}.json`, json);
+      for (const f of filer) {
+        const { data } = await A.db.storage.from('bokforing').download(f.sokvag);
+        if (data) zip.file(`underlag/${f.verifikat_id}_${f.filnamn}`, data);
+      }
+      blob = await zip.generateAsync({ type: 'blob' });
+      namn = `upperia-bokforing-backup-${dag}.zip`;
+    } else {
+      blob = new Blob([json], { type: 'application/json' });
+      namn = `upperia-bokforing-backup-${dag}.json`;
+    }
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `upperia-bokforing-backup-${A.idag()}.json`;
+    a.download = namn;
     a.click();
-    A.toast('Säkerhetskopian är nedladdad. Spara den i Drive.');
+    A.toast('Säkerhetskopian (data och kvittofiler) är nedladdad. Spara den i Drive.');
   } catch (e) { A.toast(A.felText(e), true); }
 };
 

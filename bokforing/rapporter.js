@@ -133,6 +133,7 @@ A.vyer.rapporter = async () => {
         <button class="btn primary" data-r="resultat">Resultaträkning</button>
         <button class="btn" data-r="balans">Balansräkning</button>
         <button class="btn" data-r="huvudbok">Huvudbok</button>
+        <button class="btn" data-r="ne">NE-underlag</button>
       </div>
     </div>
     <div id="r-innehall"></div>`;
@@ -143,6 +144,7 @@ A.vyer.rapporter = async () => {
     plats.innerHTML = '<div class="laddar">Räknar…</div>';
     if (typ === 'resultat') plats.innerHTML = await A.rapportResultat(fran, till);
     else if (typ === 'balans') plats.innerHTML = await A.rapportBalans(till);
+    else if (typ === 'ne') plats.innerHTML = await A.rapportNE(A.state.ar);
     else await A.rapportHuvudbok(fran, till, plats);
   };
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => kor(b.dataset.r));
@@ -215,6 +217,64 @@ A.rapportBalans = async (till) => {
       <tr class="summa"><td>Kontroll (ska vara 0)</td><td class="num">${A.tal(diff)}</td></tr>
     </tbody></table></div>
     ${diff ? '<div class="varning">Balansräkningen går inte ihop. Kontrollera ingående balanser.</div>' : '<div class="ok">Balansräkningen går ihop.</div>'}
+    <div class="knapprad" style="margin-top:12px"><button class="btn liten" onclick="window.print()">Skriv ut</button></div>
+  </div>`;
+};
+
+/* NE-underlag: siffror sorterade så att de går att föra över till NE-bilagans
+   räkenskapsschema (förenklat årsbokslut). Rutnumren R1–R11 följer Skatteverkets
+   NE-blankett, men kontrollera dem mot blanketten innan inlämning. Belopp i hela kronor. */
+A.rapportNE = async ar => {
+  const heltal = n => Math.round(Number(n) || 0);
+  const saldo = await A.kontosaldon(`${ar}-01-01`, `${ar}-12-31`);
+  const alla = await A.kontosaldon('1900-01-01', `${ar}-12-31`);
+  const grupp = { R1: 0, R2: 0, R4: 0, R5: 0, R6: 0, R7: 0, R8: 0, R9: 0 };
+  Object.entries(saldo).forEach(([k, v]) => {
+    const n = Number(k);
+    if (n >= 3000 && n < 4000) grupp.R1 -= v;
+    else if (n >= 4000 && n < 5000) grupp.R5 += v;
+    else if (n >= 5000 && n < 7000) grupp.R6 += v;
+    else if (n >= 7000 && n < 7700) grupp.R7 += v;
+    else if (n >= 7700 && n < 8000) grupp.R9 += v;
+    else if (n >= 8300 && n < 8400) grupp.R4 -= v;
+    else if (n >= 8000 && n < 9000) grupp.R8 += v;
+  });
+  const intakt = grupp.R1 + grupp.R2 + grupp.R4;
+  const kost = grupp.R5 + grupp.R6 + grupp.R7 + grupp.R8 + grupp.R9;
+  const resultat = A.rund(intakt - kost);
+  let tillg = 0, skuld = 0, eget = 0;
+  Object.entries(alla).forEach(([k, v]) => {
+    const n = Number(k);
+    if (n >= 1000 && n < 2000) tillg += v;
+    else if (n >= 2000 && n < 2100) eget -= v;
+    else if (n >= 2100 && n < 3000) { if (n === 2641 || n === 2645) tillg += v; else skuld -= v; }
+  });
+  eget = A.rund(eget + resultat);
+  const diff = A.rund(tillg - skuld - eget);
+  const rad = (ruta, text, v) => `<tr><td>${ruta}</td><td>${A.esc(text)}</td><td class="num">${A.tal(heltal(v))}</td></tr>`;
+  return `<div class="kort">
+    <h2>NE-underlag ${ar}</h2>
+    <p class="muted">Belopp i hela kronor, redo att föras över till NE-bilagan (förenklat årsbokslut). Kontrollera rutnumren mot Skatteverkets blankett innan du lämnar in.</p>
+    <div class="tabellwrap"><table>
+      <thead><tr><th>Ruta</th><th>Post</th><th class="num">Belopp</th></tr></thead>
+      <tbody>
+        ${rad('R1', 'Försäljning och utfört arbete (konto 3xxx)', grupp.R1)}
+        ${rad('R4', 'Ränteintäkter m.m. (konto 83xx)', grupp.R4)}
+        ${rad('R5', 'Varor, material och köpta tjänster (konto 4xxx)', grupp.R5)}
+        ${rad('R6', 'Övriga externa kostnader (konto 5xxx–6xxx)', grupp.R6)}
+        ${rad('R7', 'Anställd personal (konto 7xxx)', grupp.R7)}
+        ${rad('R8', 'Räntekostnader m.m. (konto 84xx–89xx)', grupp.R8)}
+        ${rad('R9', 'Avskrivningar (konto 77xx–79xx)', grupp.R9)}
+        <tr class="summa"><td>${resultat >= 0 ? 'R10' : 'R11'}</td><td>${resultat >= 0 ? 'Årets resultat, överskott' : 'Årets resultat, underskott'}</td><td class="num">${A.tal(heltal(Math.abs(resultat)))}</td></tr>
+        <tr class="grupp"><td colspan="3">Balans per 31 dec ${ar}</td></tr>
+        ${rad('', 'Tillgångar (kassa, bank, fordringar, ingående moms)', tillg)}
+        ${rad('', 'Skulder (leverantörsskulder, utgående moms m.m.)', skuld)}
+        ${rad('B10', 'Eget kapital (inkl. insättningar, uttag och årets resultat)', eget)}
+        <tr class="summa"><td></td><td>Kontroll (ska vara 0)</td><td class="num">${A.tal(diff)}</td></tr>
+      </tbody></table></div>
+    ${diff ? '<div class="varning">Balansen går inte ihop. Kontrollera ingående balanser.</div>' : '<div class="ok">Balansen går ihop.</div>'}
+    <h3 style="margin-top:14px">Så går du vidare</h3>
+    <p class="muted">Siffrorna ovan förs in i NE-bilagans balans- och resultaträkning. Därefter fyller du i skattemässiga justeringar (R12 Bokfört resultat hämtas från R10/R11), egenavgifter räknas fram i R43 och eventuellt underskott i nystartad verksamhet kan dras av i R45 (högst 100 000 kr per år). Årsbokslutet skickas inte in, bara NE-bilagan. Exportera även en säkerhetskopia när året är bokfört.</p>
     <div class="knapprad" style="margin-top:12px"><button class="btn liten" onclick="window.print()">Skriv ut</button></div>
   </div>`;
 };
