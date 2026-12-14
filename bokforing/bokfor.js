@@ -210,6 +210,10 @@ A.ritaBokforForm = (mall, forval = {}) => {
     q('b-fel').classList.add('hidden');
     try {
       const rader = samla();
+      const harFil = !!(q('b-fil') && q('b-fil').files[0]);
+      if (!harFil && !forval.rattar && !await A.fraga('Du har inte lagt till något kvitto eller någon faktura. Bokföringslagen kräver underlag. Bokför ändå och lägg till underlaget senare?', 'Bokför ändå')) {
+        knapp.disabled = false; knapp.textContent = 'Bokför'; return;
+      }
       const { data, error } = await A.db.rpc('bok_bokfor', {
         p_datum: q('b-datum').value,
         p_text: q('b-text').value.trim(),
@@ -251,6 +255,9 @@ A.vyer.verifikat = async () => {
     <div class="kort">
       <div class="kort-topp"><h2>Verifikationer ${A.state.ar}</h2>
         <button class="btn primary liten" id="v-ny">+ Bokför</button></div>
+      ${(() => { const n = vers.filter(v => !v.rattar && !(v.bilagor||[]).length).length;
+        return n ? `<div class="varning" style="margin-bottom:10px">${n} verifikat saknar underlag. Öppna dem och koppla kvitto eller faktura. Underlag ska sparas i 7 år.</div>` : ''; })()}
+      <div class="knapprad" style="margin-bottom:10px"><button class="btn liten" id="v-backup">Ladda ner säkerhetskopia (alla data)</button></div>
       <label style="margin-bottom:8px"><input type="search" id="v-sok" placeholder="Sök text, motpart eller nummer"></label>
       <div id="v-lista"></div>
     </div>`;
@@ -263,7 +270,7 @@ A.vyer.verifikat = async () => {
       `<ul class="lista">${lista.map(v => `
         <li data-id="${v.id}">
           <div class="hv">
-            <div class="rubrik">${A.esc(v.text)} ${v.rattad_av ? '<span class="tagg gul">rättad</span>' : ''}${v.rattar ? '<span class="tagg gra">rättelse</span>' : ''}</div>
+            <div class="rubrik">${A.esc(v.text)} ${v.rattad_av ? '<span class="tagg gul">rättad</span>' : ''}${v.rattar ? '<span class="tagg gra">rättelse</span>' : ''}${(!v.rattar && !(v.bilagor||[]).length) ? '<span class="tagg rod">saknar underlag</span>' : ''}</div>
             <div class="sub">${v.serie}${v.nummer} · ${A.datum(v.datum)}${v.motpart ? ' · ' + A.esc(v.motpart) : ''}</div>
           </div>
           <div class="belopp">${A.kr0(v.belopp)}</div>
@@ -273,6 +280,33 @@ A.vyer.verifikat = async () => {
   rita();
   document.getElementById('v-sok').oninput = e => rita(e.target.value);
   document.getElementById('v-ny').onclick = () => A.ga('bokfor');
+  document.getElementById('v-backup').onclick = A.sakerhetskopia;
+};
+
+/* Full säkerhetskopia: alla bok_-tabeller som en JSON-fil + lista över underlagsfiler */
+A.sakerhetskopia = async () => {
+  try {
+    const tabeller = ['bok_foretag', 'bok_konton', 'bok_mallar', 'bok_verifikat', 'bok_verifikatsrader',
+      'bok_bilagor', 'bok_kunder', 'bok_fakturor', 'bok_fakturarader', 'bok_bankhandelser'];
+    const ut = { skapad: new Date().toISOString(), tabeller: {} };
+    for (const t of tabeller) {
+      let alla = [], fran = 0;
+      for (;;) {
+        const { data, error } = await A.db.from(t).select('*').range(fran, fran + 999);
+        if (error) throw error;
+        alla = alla.concat(data || []);
+        if (!data || data.length < 1000) break;
+        fran += 1000;
+      }
+      ut.tabeller[t] = alla;
+    }
+    const blob = new Blob([JSON.stringify(ut, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `upperia-bokforing-backup-${A.idag()}.json`;
+    a.click();
+    A.toast('Säkerhetskopian är nedladdad. Spara den i Drive.');
+  } catch (e) { A.toast(A.felText(e), true); }
 };
 
 A.visaVerifikat = async id => {
@@ -287,7 +321,9 @@ A.visaVerifikat = async id => {
     ${(v.bilagor || []).length ? `<h3 style="margin-top:14px">Underlag</h3>
       <ul class="lista">${v.bilagor.map(b => `<li data-fil="${A.esc(b.sokvag)}">
         <div class="hv"><div class="rubrik">${A.esc(b.filnamn)}</div></div><span class="muted">öppna ›</span></li>`).join('')}</ul>`
-      : '<div class="varning" style="margin-top:12px">Inget underlag kopplat till verifikationen.</div>'}
+      : (v.rattar ? '' : '<div class="varning" style="margin-top:12px">Inget underlag kopplat till verifikationen.</div>')}
+    ${v.rattar ? '' : `<label style="margin-top:10px">Lägg till underlag (PDF eller bild)
+      <input type="file" id="v-fil" accept="image/*,application/pdf"></label>`}
     ${v.rattad_av ? '<div class="varning" style="margin-top:12px">Den här verifikationen är rättad med ett senare verifikat.</div>' : ''}
     <div class="knapprad" style="margin-top:16px">
       ${!v.rattad_av && !v.rattar ? '<button class="btn fara" id="v-ratta">Rätta med motbokning</button>' : ''}
@@ -298,6 +334,13 @@ A.visaVerifikat = async id => {
       if (data?.signedUrl) window.open(data.signedUrl, '_blank');
     });
     box.querySelector('#v-stang').onclick = A.stangModal;
+    const fi = box.querySelector('#v-fil');
+    if (fi) fi.onchange = async () => {
+      if (!fi.files[0]) return;
+      fi.disabled = true;
+      await A.laddaUppBilaga(v.id, fi.files[0]);
+      A.stangModal(); A.toast('Underlag kopplat.'); A.ga('verifikat');
+    };
     const r = box.querySelector('#v-ratta');
     if (r) r.onclick = async () => {
       if (!await A.fraga('Skapa ett rättelseverifikat som tar bort den här bokföringen? Originalet ligger kvar.', 'Skapa rättelse')) return;

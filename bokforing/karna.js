@@ -114,7 +114,7 @@ A.laddaGrund = async () => {
 A.hamtaVerifikat = async (fran, till) => {
   const { data, error } = await A.db
     .from('bok_verifikat')
-    .select('*, rader:bok_verifikatsrader(*)')
+    .select('*, rader:bok_verifikatsrader(*), bilagor:bok_bilagor(id)')
     .gte('datum', fran).lte('datum', till)
     .order('datum', { ascending: false }).order('nummer', { ascending: false });
   if (error) throw error;
